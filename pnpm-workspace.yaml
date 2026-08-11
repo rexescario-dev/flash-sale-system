@@ -2,3 +2,7 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'e2e'
+  # EPIC-11 spike: consume local Resource Forge packages without vendoring (#173)
+  - '../../resource-forge/packages/core'
+  - '../../resource-forge/packages/nest'
+  - '../../resource-forge/packages/graphql'

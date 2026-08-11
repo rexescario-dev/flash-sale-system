@@ -30,6 +30,39 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  ../../resource-forge/packages/core: {}
+
+  ../../resource-forge/packages/graphql:
+    dependencies:
+      '@resource-forge/core':
+        specifier: workspace:*
+        version: link:../core
+      graphql:
+        specifier: ^16.0.0
+        version: 16.14.2
+
+  ../../resource-forge/packages/nest:
+    dependencies:
+      '@resource-forge/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/testing':
+        specifier: ^11.0.0
+        version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(@nestjs/platform-express@11.1.28)
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.1
+        version: 7.8.2
+
   apps/api:
     dependencies:
       '@apollo/server':
@@ -62,6 +95,15 @@ importers:
       '@prisma/client':
         specifier: ^6.11.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@resource-forge/core':
+        specifier: workspace:*
+        version: link:../../../../resource-forge/packages/core
+      '@resource-forge/graphql':
+        specifier: workspace:*
+        version: link:../../../../resource-forge/packages/graphql
+      '@resource-forge/nest':
+        specifier: workspace:*
+        version: link:../../../../resource-forge/packages/nest
       graphql:
         specifier: ^16.11.0
         version: 16.14.2
