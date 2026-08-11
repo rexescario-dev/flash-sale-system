@@ -14,6 +14,7 @@ import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PurchaseModule } from './purchase/purchase.module';
 import { RedisModule } from './redis/redis.module';
+import { ResourceForgeSpikeModule } from './resource-forge-spike/resource-forge-spike.module';
 
 /**
  * Turbo/`pnpm --filter api` runs with cwd `apps/api`, while the committed
@@ -34,6 +35,7 @@ const envFilePath = [
     PrismaModule,
     PurchaseModule,
     RedisModule,
+    ResourceForgeSpikeModule,
     ConfigModule.forRoot({
       envFilePath,
       isGlobal: true,
