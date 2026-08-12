@@ -68,3 +68,28 @@ It determines whether the evidence supports STOP, ITERATE VIA RFC, or EXPAND MIG
 ### Gate E — Migration Economics
 
 **PARTIAL.** Per-resource costs are demonstrated (rows 2, 3, 5, 9a). The mechanisms that would plausibly justify them at scale (Prisma correspondence/codegen, CLI generation) were not exercised in this spike (row 10). Scored as insufficient evidence of compensating value, not as proven unfavorable.
+
+## Decision
+
+**ITERATE VIA RFC.**
+
+Rule 4 of the Decision Precedence fired: the vertical path works end-to-end (Gate B, row 7), no architectural fence was pressured (Gate D, row 6), Rule 3's STOP condition did not apply because the fence-clean result and the reusable, generalizable adapter shape (row 6, plan's Task 8 note 3) together demonstrate sufficient compensating architectural value against Gate C's FAIL, and a material capability gap exists — the composite/Resource-typed Operation-result gap (row 9a).
+
+Rule walk (in order, first match wins):
+
+1. Gate D fails? No (PASS). Does not fire.
+2. Gate B fails? No (PASS). Does not fire.
+3. Gate C fails **and** neither Gate A nor Gate E provides sufficient compensating benefit? Gate C = FAIL. Gate A = PASS, Gate E = PARTIAL. Row 6 (fence held, no reorganization forced) and the plan's own characterization of the async-adapter shape as a reusable pattern — not per-resource ad hoc rework — together establish that the architectural fit is clean enough to justify iterating on the shipped capability gap rather than abandoning the integration. On that basis, Rule 3 does not fire.
+4. Vertical path works (Gate B PASS), no fence pressured (Gate D PASS), not covered by Rule 3, and material capability gaps exist? Row 9a is scored material. **Rule 4 fires.**
+
+## Rationale
+
+The spike proves Resource Forge can be wired into a Nest/GraphQL host and reach real Flash Sale data through the shipped Operation-binding contract, without forcing any reorganization of existing purchase, Redis, or persistence code (Gates A, B, D — rows 6, 7). That is real, positive evidence for continued investment.
+
+At the same time, the shipped API surface imposes real per-resource cost that the existing manual `/graphql` pattern does not: a synchronous-only Operation contract that forces async adapter glue (row 3), and — most significantly — no way to return typed or partial-selection composite results, forcing a serialized JSON-string workaround with an explicitly recorded caller-facing ergonomics cost (row 9a). This is why Gate C fails outright rather than scoring PARTIAL.
+
+The composite-result gap is scored material (row 9a) because it is structural, not incidental — it affects every future Resource exposed through RF, not just this one, and it is the direct cause of Gate C's failure. The ESM/`require`-condition risk (row 9b) is scored non-material for this decision specifically because the production path was independently verified working; it is real but does not currently block anything.
+
+Migration economics (Gate E, row 10) neither support nor rule out EXPAND — the mechanisms that would demonstrate compensating value (Prisma-driven correspondence, codegen) were out of scope for this spike, so this record does not speculate about them.
+
+STOP is not supported: no fence was pressured, and Gate A's PASS means the DX cost found is a fixable, bounded shape rather than evidence the integration is architecturally unsound. EXPAND is not supported: the composite-result gap and its ergonomics cost are unresolved, and migration economics are unproven, not favorable.
