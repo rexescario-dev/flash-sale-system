@@ -36,7 +36,7 @@
 - Consumes: nothing (first task)
 - Produces: the file itself, with the top-level heading and first three sections in place. Later tasks append sections to this same file — they must not recreate the header.
 
-- [ ] **Step 1: Write the file with header + first three sections**
+- [x] **Step 1: Write the file with header + first three sections**
 
 ```markdown
 # #176 — Resource Forge Consumer Integration Go/No-Go Decision
@@ -73,12 +73,12 @@ This decision is based only on evidence produced by the accepted EPIC-11 consume
 It determines whether the evidence supports STOP, ITERATE VIA RFC, or EXPAND MIGRATION — nothing more. Where evidence is missing, this record states "insufficient evidence" rather than speculating.
 ```
 
-- [ ] **Step 2: Verify the file was written correctly**
+- [x] **Step 2: Verify the file was written correctly**
 
 Run: `test -f docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md && head -5 docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md`
 Expected: file exists, first line is `# #176 — Resource Forge Consumer Integration Go/No-Go Decision`
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -98,7 +98,7 @@ git commit -m "docs(decision): start #176 decision record — objective, evidenc
 - Consumes: file from Task 1 (append after Decision Preconditions)
 - Produces: `## Evaluation Criteria` heading + table opened with rows 1–6. Task 3 appends rows 7–10 into the same table — do not close the table with a blank line/new heading until Task 3 is done.
 
-- [ ] **Step 1: Verify each citation against its source file before writing**
+- [x] **Step 1: Verify each citation against its source file before writing**
 
 Run these checks and confirm the quoted text is present:
 
@@ -114,7 +114,7 @@ grep -n "Diff review" docs/superpowers/plans/2026-08-11-issue-173-174-rf-consume
 
 Expected: all seven return a match. If any fails, find the current wording in the source file and correct the evidence cell before writing — do not write an uncited claim.
 
-- [ ] **Step 2: Append the Evaluation Criteria heading and rows 1–6**
+- [x] **Step 2: Append the Evaluation Criteria heading and rows 1–6**
 
 ```markdown
 ## Evaluation Criteria
@@ -129,7 +129,7 @@ Expected: all seven return a match. If any fails, find the current wording in th
 | 6   | Fence pressure (purchase, Redis, persistence authority, illegal schema wrappers) | Q6          | PASS    | Diff review confirmed no edits to purchase/Redis/existing `GraphQLModule` factory beyond importing the spike module (plan, Task 8 Step 2).                                                                                                                                                                                                                                                                                                                                                                                                                           |
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -149,7 +149,7 @@ git commit -m "docs(decision): #176 evaluation criteria rows 1-6 (spec #172 ques
 - Consumes: table opened in Task 2 (rows 1–6 already present)
 - Produces: rows 7–10 appended to the same table, closing it. Table now has all 10 rows — Task 4 reads this whole table, does not modify it.
 
-- [ ] **Step 1: Verify citations before writing**
+- [x] **Step 1: Verify citations before writing**
 
 ```bash
 grep -n "212/212\|212 tests" docs/superpowers/plans/2026-08-11-issue-173-174-rf-consumer-spike.md
@@ -160,7 +160,7 @@ grep -n "CLI Resource artifacts" docs/superpowers/specs/2026-08-11-issue-172-res
 
 Expected: all four return a match. Also confirm the Docker verification claim against this session's own record — it is not in either repo file, it is prior conversation evidence (rebuilt `flash-sale-api` container; `ResourceForgeModule`/`ResourceForgeSpikeModule` initialized cleanly; both `/rf-graphql` and `/graphql` returned correct data against seeded Postgres; Node 20.19+'s native `require(esm)` support handled RF's ESM-only dist with no transform needed at runtime). Cite it as "session verification record, 2026-08-12" since no repo file captures it verbatim.
 
-- [ ] **Step 2: Append rows 7–10, closing the table**
+- [x] **Step 2: Append rows 7–10, closing the table**
 
 ```markdown
 | 7 | Runtime correctness (full HTTP → resolver → host handler → data path) | — | PASS | Jest: 212/212 unit, `rf-graphql-vertical` 3/3, `graphql-api` sample 14/14, lint clean (plan, Task 2 resolution verification table). Docker production container rebuild: `ResourceForgeModule`/`ResourceForgeSpikeModule` initialized cleanly; both `/rf-graphql` and `/graphql` returned correct data against seeded Postgres (session verification record, 2026-08-12). |
@@ -170,7 +170,7 @@ Expected: all four return a match. Also confirm the Docker verification claim ag
 | 10 | Migration economics (does moving more resources to RF pay for itself) | — | PARTIAL — **insufficient evidence of compensating value** | Per-resource costs are demonstrated (rows 2, 3, 5, 9a: registry indirection, sync-adapt glue, packaging DX friction, scalar/JSON ergonomics cost). The mechanisms that would plausibly offset those costs at scale — Prisma-driven correspondence/codegen, CLI generation — were explicitly out of scope or not exercised (#175 not run; spec #172 Non-goals #5 excludes CLI/`from-prisma` as a spike prerequisite). This record does not conclude economics are unfavorable, only that no compensating value was demonstrated by this spike. |
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -190,7 +190,7 @@ git commit -m "docs(decision): #176 evaluation criteria rows 7-10 (runtime, Pris
 - Consumes: the full 10-row table from Tasks 2–3 (cites specific row numbers, does not re-derive new evidence)
 - Produces: `## Gate Analysis` with five subsections, each with a PASS/PARTIAL/FAIL score. Task 5 consumes these five gate scores directly — do not change gate names or scores without updating Task 5's reasoning too.
 
-- [ ] **Step 1: Append Gate Analysis**
+- [x] **Step 1: Append Gate Analysis**
 
 ```markdown
 ## Gate Analysis
@@ -216,7 +216,7 @@ git commit -m "docs(decision): #176 evaluation criteria rows 7-10 (runtime, Pris
 **PARTIAL.** Per-resource costs are demonstrated (rows 2, 3, 5, 9a). The mechanisms that would plausibly justify them at scale (Prisma correspondence/codegen, CLI generation) were not exercised in this spike (row 10). Scored as insufficient evidence of compensating value, not as proven unfavorable.
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -236,7 +236,7 @@ git commit -m "docs(decision): #176 gate analysis A-E"
 - Consumes: five gate scores from Task 4 (Gate A=PASS, B=PASS, C=FAIL, D=PASS, E=PARTIAL)
 - Produces: `## Decision` and `## Rationale` sections. Task 6's Follow-up section depends on which of the three outcomes is stated here — do not write Task 6 before this task's Decision is final.
 
-- [ ] **Step 1: Apply the Decision Precedence Rule in order and record which rule fired**
+- [x] **Step 1: Apply the Decision Precedence Rule in order and record which rule fired**
 
 The current evidence (Task 4's gate scores) appears likely to trigger Rule 4, but treat that as a hypothesis to check, not a predetermined outcome — apply the precedence rules against the completed table on their own terms.
 
@@ -249,7 +249,7 @@ Walk the rule from the Global Constraints section against Task 4's gate scores:
 
 **Decision: ITERATE VIA RFC.**
 
-- [ ] **Step 2: Append Decision + Rationale**
+- [x] **Step 2: Append Decision + Rationale**
 
 ```markdown
 ## Decision
@@ -271,7 +271,7 @@ Migration economics (Gate E, row 10) neither support nor rule out EXPAND — the
 STOP is not supported: no fence was pressured, and Gate A's PASS means the DX cost found is a fixable, bounded shape rather than evidence the integration is architecturally unsound. EXPAND is not supported: the composite-result gap and its ergonomics cost are unresolved, and migration economics are unproven, not favorable.
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -291,7 +291,7 @@ git commit -m "docs(decision): #176 decision (ITERATE VIA RFC) and rationale"
 - Consumes: Decision = ITERATE VIA RFC from Task 5
 - Produces: `## Follow-up` with only the `### If ITERATE VIA RFC` subsection populated (the spec's template lists all three outcome subsections, but only the one matching the actual Decision gets content — the other two are informative headings the executor may either omit or leave with a one-line "not applicable, decision was ITERATE VIA RFC" note; do not invent STOP/EXPAND follow-up content for an outcome that did not occur).
 
-- [ ] **Step 1: Append Follow-up**
+- [x] **Step 1: Append Follow-up**
 
 ```markdown
 ## Follow-up
@@ -319,7 +319,7 @@ Not applicable — Decision was ITERATE VIA RFC.
 Not applicable — Decision was ITERATE VIA RFC.
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md
@@ -339,25 +339,25 @@ git commit -m "docs(decision): #176 follow-up (ITERATE VIA RFC required/optional
 - Consumes: the complete document from Tasks 1–6
 - Produces: `Status: Draft` changed to `Status: Final` once all checks pass — this is the last task, nothing downstream depends on this file changing further.
 
-- [ ] **Step 1: Placeholder scan**
+- [x] **Step 1: Placeholder scan**
 
 Run: `grep -n -i "TBD\|TODO\|XXX\|FIXME" docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md`
 Expected: no output.
 
-- [ ] **Step 2: Evidence quality bar scan — every evidence cell must cite a specific artifact, not restate the score**
+- [x] **Step 2: Evidence quality bar scan — every evidence cell must cite a specific artifact, not restate the score**
 
 Read through all 10 evaluation-table rows and confirm each Evidence cell names a specific document/section (e.g. "plan, Task 8 note 3", "spec #172, Depends on line") rather than a generic restatement like "DX could be improved." Fix any row that fails this check.
 
-- [ ] **Step 3: Structure check against the methodology spec**
+- [x] **Step 3: Structure check against the methodology spec**
 
 Run: `grep -n "^## " docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.md`
 Expected: `Objective`, `Evidence Sources`, `Decision Preconditions`, `Evaluation Criteria`, `Gate Analysis`, `Decision`, `Rationale`, `Follow-up` — in that order, matching the spec's mandated shape exactly.
 
-- [ ] **Step 4: Decision traceability check**
+- [x] **Step 4: Decision traceability check**
 
 Re-read the Decision section and confirm it names the exact rule number that fired (Rule 4) and cites the gate scores and row numbers that satisfied it, not just an assertion of the outcome.
 
-- [ ] **Step 5: Flip status to Final and commit**
+- [x] **Step 5: Flip status to Final and commit**
 
 Change `**Status:** Draft` to `**Status:** Final` in the header.
 
@@ -366,7 +366,7 @@ git add docs/superpowers/decisions/2026-08-12-issue-176-resource-forge-go-no-go.
 git commit -m "docs(decision): finalize #176 decision record"
 ```
 
-- [ ] **Step 6: Close out #176 references**
+- [x] **Step 6: Close out #176 references**
 
 Do not close issue #176 itself as part of this plan — closing the issue is a repository-management action outside plan execution scope. Report the finished file path and Decision back to the user; issue-closing and PR-opening are separate, explicit actions.
 
