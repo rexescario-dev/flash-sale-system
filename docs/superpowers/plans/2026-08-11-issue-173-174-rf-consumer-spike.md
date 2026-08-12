@@ -14,7 +14,7 @@
 
 **Base:** `flash-sale-system` `main`. The Resource Forge checkout at `/home/rex/Project/resource-forge` is **not** part of the Flash Sale dependency graph; it MAY be built/run locally only to determine or validate the published `0.x` version being consumed.
 
-**Status:** **Returned (M5 blocker)** — 2026-08-11 (later revision). Packaging mode changed to registry-resolved semver dependency (see spec #172 revision); the required `@resource-forge/{core,nest,graphql}` packages are **not currently published** (all at local `version: 0.0.0`, not present on the public npm registry, no private registry configured in this repo). See **M5 blocker** section below. This Return supersedes the packaging portion (Task 1/Task 2) of the prior same-day M5 Accept and this session's M6/M7 verdicts on that portion; Tasks 3–8 (RF contract usage, independent of resolution mechanism) are unaffected in substance but cannot be re-verified end-to-end until Task 2 is redone against real registry dependencies.
+**Status:** **M5 blocker cleared (2026-08-12) — M6 resumed and re-verified end-to-end.** `@resource-forge/core@0.1.0`, `@resource-forge/nest@0.1.1`, `@resource-forge/graphql@0.1.1` are published to the public npm registry. Task 2 is complete against real registry dependencies (see **Task 2 resolution** below); Tasks 3–8 are re-verified end-to-end on top of it (typecheck clean, 212/212 unit tests, targeted `rf-graphql-vertical` 3/3, sampled `graphql-api` 14/14, lint clean). See prior **M5 blocker** section below for historical record of the block itself.
 
 **Commits / PR:** Only when the user asks. Prefer one delivery PR for #173+#174.
 
@@ -39,6 +39,35 @@ Evidence:
 - Changing #172 semantics (Resource shape, Operation contract, topology) to avoid the packaging problem
 
 **Until the prerequisite clears:** #173 dependency wiring (Task 2) stays blocked. Tasks 3–8 describe RF-contract-shape work that does not itself reference a filesystem path and remains valid once real registry dependencies are in place, but cannot be re-verified end-to-end (typecheck/build/tests against the actual consumer dependency) until Task 2 is redone.
+
+---
+
+## Task 2 resolution (2026-08-12) — prerequisite cleared, Task 2 executed
+
+Resource Forge published `@resource-forge/core@0.1.0`, `@resource-forge/nest@0.1.1`, `@resource-forge/graphql@0.1.1` to the public npm registry (org: `resource-forge`). Task 2 was executed against these real registry dependencies:
+
+- `apps/api/package.json`: `@resource-forge/{core,nest,graphql}` changed from `workspace:*` to `^0.1.0` (registry semver ranges).
+- `pnpm-workspace.yaml`: removed the three RF relative-path entries — Resource Forge is no longer part of the Flash Sale workspace.
+- `pnpm-lock.yaml`: now records real registry tarball resolutions for all three packages, not `link:` entries.
+- `apps/api/jest.config.cjs` / `jest.integration.config.cjs`: removed the `moduleNameMapper` entries pointing at the local RF checkout's TypeScript source (that mode no longer exists — see Packaging note).
+
+**Two new consumer findings for #176, both fixed on the host side (jest config only — no RF source changes needed beyond what's noted):**
+
+1. **`transformIgnorePatterns` false-negative under pnpm's nested store.** The original pattern `/node_modules/(?!(@resource-forge)/)` only inspects the segment immediately after the _first_ `node_modules/` in the path. Under pnpm, the real path is `node_modules/.pnpm/@resource-forge+core@0.1.0/node_modules/@resource-forge/core/...` — two `node_modules/` segments — so the pattern matched (and excluded) the file at the _first_ segment, before ever reaching the real `@resource-forge/` segment. Every RF import failed with `SyntaxError: Unexpected token 'export'` even though `@resource-forge` was supposedly excluded from ignore. Fixed by checking the rest of the path for `@resource-forge` anywhere ahead (`/node_modules/(?!.*@resource-forge)`), not just the adjacent segment.
+2. **ESM-only RF dist is genuinely unloadable via Jest/ts-jest under CJS `require()`**, confirming the risk this plan's Risks table already flagged. `@resource-forge/{core,nest,graphql}` ship `"type": "module"` with no `require` condition in `exports` — Node's CJS `require()` (which Jest's `testEnvironment: 'node'` uses) cannot load that at all, and ts-jest doesn't transform files outside its TS project (`node_modules` is excluded from `include`). Fixed with a second `transform` entry routing `node_modules/@resource-forge/**/*.js` through `babel-jest` + `@babel/plugin-transform-modules-commonjs` (new file: `apps/api/babel-node-modules.config.cjs`), before ts-jest ever sees app source. Required `{ loose: true }` on the babel plugin — default (spec-compliant) CJS interop defines named exports as non-configurable getters, which broke `jest.spyOn(core, 'invokeOperation')` in the M6 hard-rule test (`Cannot redefine property`); loose mode uses plain mutable assignment instead.
+   - **Not yet exercised:** this fix only proves the Jest/ts-jest test path. A compiled `nest build` / `node dist/main.js` production runtime would hit the _same_ `ERR_REQUIRE_ESM` Node error on `require('@resource-forge/core')`, and nothing here fixes that path — Nest's CLI build is CJS-only in this app. If/when this spike (or any real adoption) needs to actually run the compiled server, RF shipping a `require` condition (dual CJS/ESM build) becomes a real, non-optional prerequisite, not just a DX nice-to-have. Recorded as a #176 finding, not fixed here (out of #172–#174 scope: no RF source changes).
+3. **Also confirmed and fixed in Resource Forge itself (not a Flash Sale finding, recorded for completeness):** the first `0.1.0` publish used raw `npm publish`, which does not rewrite pnpm's `workspace:*` protocol specifiers — `@resource-forge/nest`/`graphql`'s published `dependencies["@resource-forge/core"]` literally said `workspace:*`, unresolvable outside a pnpm workspace. Caught by this exact `pnpm install` (`ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`). Fixed by republishing `nest`/`graphql` as `0.1.1` via `pnpm publish` (which performs the rewrite to a resolved version) instead of `npm publish`.
+
+**Verification (2026-08-12, against real registry deps):**
+
+| Check                                                                               | Result                                       |
+| ----------------------------------------------------------------------------------- | -------------------------------------------- |
+| `pnpm install`                                                                      | Registry resolutions in lockfile; no `link:` |
+| `pnpm --filter api typecheck`                                                       | Passed                                       |
+| `npx jest` (full unit suite)                                                        | 32 suites / 212 tests passed                 |
+| `jest --config jest.integration.config.cjs --testPathPatterns=rf-graphql-vertical`  | 3/3 passed                                   |
+| `jest --config jest.integration.config.cjs --testPathPatterns=graphql-api` (sample) | 14/14 passed                                 |
+| `eslint "{src,test}/**/*.ts"`                                                       | Clean                                        |
 
 ---
 
@@ -223,25 +252,25 @@ node --input-type=module -e "import {ResourceForgeModule} from './packages/nest/
 
 Expected: all `function`. Result (2026-08-11): confirmed — but `package.json` versions are `0.0.0` in the checkout, i.e. **not yet an actual published `0.x` release**. See M5 blocker.
 
-- [ ] **Step 3 (blocked): Confirm a real published `0.x` version exists** for `@resource-forge/{core,nest,graphql}` on a registry this repo can resolve. Do not proceed to Task 2 until this is true — see **M5 blocker**.
+- [x] **Step 3: Confirm a real published `0.x` version exists** for `@resource-forge/{core,nest,graphql}` on a registry this repo can resolve. Result (2026-08-12): `0.1.0`/`0.1.1` published to public npm — see **Task 2 resolution**.
 
 ---
 
-### Task 2: #173 — Registry dependency wiring (blocked pending M5 prerequisite)
+### Task 2: #173 — Registry dependency wiring
 
-- [ ] **Step 1: Determine the actual released/available `0.x` versions** of `@resource-forge/core`, `@resource-forge/graphql`, `@resource-forge/nest` from the configured registry. Do not invent a version number; if none exists, stop here — this is the M5 blocker.
+- [x] **Step 1: Determine the actual released/available `0.x` versions** of `@resource-forge/core`, `@resource-forge/graphql`, `@resource-forge/nest` from the configured registry. Resolved: `core@0.1.0`, `nest@0.1.1`, `graphql@0.1.1` (patch bump for nest/graphql to fix a `workspace:*` publish defect — see Task 2 resolution).
 
-- [ ] **Step 2: Add normal semver dependencies** to `apps/api/package.json`, e.g. `"@resource-forge/core": "^<published-version>"` (and `graphql`, `nest`) — no `file:`, `workspace:*` (pointed outside this repo), or `link:` entries.
+- [x] **Step 2: Add normal semver dependencies** to `apps/api/package.json` — `"@resource-forge/{core,graphql,nest}": "^0.1.0"`. No `file:`, `workspace:*`, or `link:` entries.
 
-- [ ] **Step 3: `pnpm install`** from the flash-sale root.
+- [x] **Step 3: `pnpm install`** from the flash-sale root.
 
-- [ ] **Step 4: Verify the packages resolve from the configured package registry** (not a local path).
+- [x] **Step 4: Verify the packages resolve from the configured package registry** (not a local path) — `apps/api/node_modules/@resource-forge/*` symlinks resolve into `node_modules/.pnpm/@resource-forge+*` (pnpm store from the registry download), not the local checkout.
 
-- [ ] **Step 5: Verify TypeScript/runtime imports** against the registry-resolved packages.
+- [x] **Step 5: Verify TypeScript/runtime imports** against the registry-resolved packages — typecheck clean; unit/integration tests pass through the real ESM `dist` (required a Jest transform fix, see Task 2 resolution).
 
-- [ ] **Step 6: Verify `pnpm-lock.yaml` contains registry package resolutions** (a normal `resolution`/tarball or registry entry) rather than `link:` entries pointing at `/home/rex/Project/resource-forge`.
+- [x] **Step 6: Verify `pnpm-lock.yaml` contains registry package resolutions** rather than `link:` entries — confirmed (tarball/registry resolution entries for all three).
 
-- [ ] **Step 7: Record any package-version/API mismatch** between the published `0.x` package and what #172/this plan assumes as a consumer finding for #176.
+- [x] **Step 7: Record any package-version/API mismatch** between the published `0.x` package and what #172/this plan assumes as a consumer finding for #176 — see Task 2 resolution findings 1–3.
 
 ---
 
@@ -410,20 +439,20 @@ pnpm --filter api test:integration -- --testPathPattern='rf-graphql-vertical'
 
 ## Risks (execution only)
 
-| Risk                                                                                                                                            | Mitigation                                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RF package publication/version availability — packages are not currently published (`0.0.0`, 404 on public npm, no private registry configured) | Treat as **M5 blocker**; resolve in the Resource Forge repository before Task 2 proceeds; do not fall back to a filesystem path                             |
-| Consumer compatibility with the published `0.x` contracts                                                                                       | Task 2 Step 7: record any mismatch between the published package surface and what #172/this plan assumes as a #176 finding                                  |
-| Semver compatibility across the three RF packages (`core`/`nest`/`graphql` must be mutually compatible published versions)                      | Pin/verify compatible `^0.x.y` ranges together at Task 2 Step 1; do not mix an unpublished local build of one package with published versions of the others |
-| Potential API/runtime differences between the published package and the RF checkout used for Task 1 validation                                  | Task 2 Step 5 (import verification) must run against the actual registry-resolved package, not the checkout                                                 |
-| CJS/ESM load (Nest CJS consuming RF's ESM build) — still relevant once real packages are wired                                                  | Smallest host load fix once Task 2 is unblocked; record as #176 note if it recurs                                                                           |
-| Body parser conflict                                                                                                                            | Smoke first; add json middleware only if needed                                                                                                             |
-| Apollo lifecycle leaks in tests                                                                                                                 | `OnModuleDestroy` + `app.close()` in integration                                                                                                            |
+| Risk                                                                                                                                            | Mitigation                                                                                                                                                  | Outcome (2026-08-12)                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| RF package publication/version availability — packages are not currently published (`0.0.0`, 404 on public npm, no private registry configured) | Treat as **M5 blocker**; resolve in the Resource Forge repository before Task 2 proceeds; do not fall back to a filesystem path                             | **Resolved** — `core@0.1.0`, `nest`/`graphql@0.1.1` published to public npm                                                                                        |
+| Consumer compatibility with the published `0.x` contracts                                                                                       | Task 2 Step 7: record any mismatch between the published package surface and what #172/this plan assumes as a #176 finding                                  | **Materialized, fixed, recorded** — see Task 2 resolution findings 1–3                                                                                             |
+| Semver compatibility across the three RF packages (`core`/`nest`/`graphql` must be mutually compatible published versions)                      | Pin/verify compatible `^0.x.y` ranges together at Task 2 Step 1; do not mix an unpublished local build of one package with published versions of the others | Resolved — all three under `^0.1.0`, verified compatible via passing tests                                                                                         |
+| Potential API/runtime differences between the published package and the RF checkout used for Task 1 validation                                  | Task 2 Step 5 (import verification) must run against the actual registry-resolved package, not the checkout                                                 | Verified — typecheck/tests run against the real registry install                                                                                                   |
+| CJS/ESM load (Nest CJS consuming RF's ESM build) — still relevant once real packages are wired                                                  | Smallest host load fix once Task 2 is unblocked; record as #176 note if it recurs                                                                           | **Materialized for Jest, fixed** (babel transform); **compiled `nest build` runtime path NOT exercised** — open #176 finding, RF has no `require` export condition |
+| Body parser conflict                                                                                                                            | Smoke first; add json middleware only if needed                                                                                                             | Did not recur                                                                                                                                                      |
+| Apollo lifecycle leaks in tests                                                                                                                 | `OnModuleDestroy` + `app.close()` in integration                                                                                                            | Did not recur                                                                                                                                                      |
 
 ---
 
 ## Gate
 
-**Returned (M5 blocker) — 2026-08-11 (later revision).** The packaging-mode revision (registry-resolved semver dependency, see spec #172 revision and M5 blocker section above) is itself Accepted design direction — Accepted #172 remains authoritative for product semantics and now also for packaging mode. But **Task 2 (#173 dependency wiring) cannot proceed**: the required `@resource-forge/{core,nest,graphql}` packages are not currently published to a registry this repo can resolve. This is a **prerequisite blocker**, not a plan defect — do not return to M4 to redesign around it, and do not silently substitute a filesystem-path dependency to clear the gate.
+**M5 blocker cleared; M6 resumed and re-verified end-to-end — 2026-08-12.** Resource Forge published `@resource-forge/core@0.1.0`, `@resource-forge/nest@0.1.1`, `@resource-forge/graphql@0.1.1` to the public npm registry. Task 2 (#173 dependency wiring) is complete against real registry dependencies (see **Task 2 resolution**). Tasks 3–8's prior verification, previously superseded pending this prerequisite, is now re-run end-to-end on top of the real registry install: typecheck clean, 212/212 unit tests, targeted `rf-graphql-vertical` 3/3, sampled `graphql-api` 14/14, lint clean.
 
-**No M6 implementation activity governed by Task 2 (or anything depending on it) may resume until the prerequisite clears** (Resource Forge publishes real `0.x` versions of the three packages to a resolvable registry). Tasks 3–8, which only assume `@resource-forge/*` imports resolve somehow and don't encode a resolution mechanism, remain Accepted in substance but their prior verification (this session's M6 Complete / M7 Approved determination) is **superseded** for the packaging portion and must be re-run against the real registry dependency once Task 2 clears, before M6 can be re-approved end-to-end.
+**Implementation plan (Tasks 1–8) complete for #173–#174.** No unresolved invent-semantics gaps; no scope expansion. Ready for **M7 Code Review** — see the M7 outcome recorded separately (session Slice Completion Report), not restated here per M7's own no-fix-during-review rule.
