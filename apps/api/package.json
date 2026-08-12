@@ -30,6 +30,7 @@
     "@resource-forge/core": "^0.1.0",
     "@resource-forge/graphql": "^0.1.0",
     "@resource-forge/nest": "^0.1.0",
+    "express": "^5.2.1",
     "graphql": "^16.11.0",
     "ioredis": "^5.11.1",
     "reflect-metadata": "^0.2.2",
