@@ -93,3 +93,27 @@ The composite-result gap is scored material (row 9a) because it is structural, n
 Migration economics (Gate E, row 10) neither support nor rule out EXPAND — the mechanisms that would demonstrate compensating value (Prisma-driven correspondence, codegen) were out of scope for this spike, so this record does not speculate about them.
 
 STOP is not supported: no fence was pressured, and Gate A's PASS means the DX cost found is a fixable, bounded shape rather than evidence the integration is architecturally unsound. EXPAND is not supported: the composite-result gap and its ergonomics cost are unresolved, and migration economics are unproven, not favorable.
+
+## Follow-up
+
+### If ITERATE VIA RFC
+
+**Observed follow-up candidates.** These are findings from this evaluation, not a prescribed Resource Forge roadmap — filing and prioritizing the actual RFCs/issues remains Resource Forge's own decision.
+
+**Required before next consumer migration:**
+
+1. RFC/issue for Resource/composite-typed (or per-field/partial-selection) Operation results. This directly addresses row 9a and is the primary driver of Gate C's FAIL — without it, every future Resource exposed through RF repeats the same serialized-JSON ergonomics cost.
+
+**Non-blocking candidates for separate triage:**
+
+2. Dual CJS/ESM build (`require` export condition), so the production `require(esm)` path stops depending implicitly on Node 20.19+/22.12+ (row 9b).
+3. Registry lookup / provider-translation indirection (row 2) — `translateResources()` never actually consumes anything read back from `RESOURCE_REGISTRY.lookup()`, which makes the registry layer harder to reason about than it needs to be.
+4. `transformIgnorePatterns` pnpm nested-store documentation (row 5, finding 1) — worth documenting in RF's own consumer-facing docs or a starter template so future consumers don't have to rediscover it.
+
+### If EXPAND
+
+Not applicable — Decision was ITERATE VIA RFC.
+
+### If STOP
+
+Not applicable — Decision was ITERATE VIA RFC.
