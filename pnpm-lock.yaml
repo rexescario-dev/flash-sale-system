@@ -30,39 +30,6 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
-  ../../resource-forge/packages/core: {}
-
-  ../../resource-forge/packages/graphql:
-    dependencies:
-      '@resource-forge/core':
-        specifier: workspace:*
-        version: link:../core
-      graphql:
-        specifier: ^16.0.0
-        version: 16.14.2
-
-  ../../resource-forge/packages/nest:
-    dependencies:
-      '@resource-forge/core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      '@nestjs/common':
-        specifier: ^11.0.0
-        version: 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core':
-        specifier: ^11.0.0
-        version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/testing':
-        specifier: ^11.0.0
-        version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(@nestjs/platform-express@11.1.28)
-      reflect-metadata:
-        specifier: ^0.2.2
-        version: 0.2.2
-      rxjs:
-        specifier: ^7.8.1
-        version: 7.8.2
-
   apps/api:
     dependencies:
       '@apollo/server':
@@ -96,14 +63,14 @@ importers:
         specifier: ^6.11.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@resource-forge/core':
-        specifier: workspace:*
-        version: link:../../../../resource-forge/packages/core
+        specifier: ^0.1.0
+        version: 0.1.0
       '@resource-forge/graphql':
-        specifier: workspace:*
-        version: link:../../../../resource-forge/packages/graphql
+        specifier: ^0.1.0
+        version: 0.1.1
       '@resource-forge/nest':
-        specifier: workspace:*
-        version: link:../../../../resource-forge/packages/nest
+        specifier: ^0.1.0
+        version: 0.1.1(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(reflect-metadata@0.2.2)
       graphql:
         specifier: ^16.11.0
         version: 16.14.2
@@ -117,6 +84,12 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
+      '@babel/core':
+        specifier: ^7.29.7
+        version: 7.29.7
+      '@babel/plugin-transform-modules-commonjs':
+        specifier: ^7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
       '@flash-sale/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -141,6 +114,9 @@ importers:
       '@types/node':
         specifier: ^22.15.32
         version: 22.20.1
+      babel-jest:
+        specifier: ^30.4.1
+        version: 30.4.1(@babel/core@7.29.7)
       eslint:
         specifier: ^9.29.0
         version: 9.39.5(jiti@2.7.0)
@@ -586,6 +562,12 @@ packages:
 
   '@babel/plugin-syntax-typescript@7.29.7':
     resolution: {integrity: sha512-ngr+82Sh0xMz25TPCZi+nC2iTzjfCdWS2ONXTp/PtSCHCgaCNBpdMqgvJ2ccdLlClVZ7sisIgB914j/JFe+RZA==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0-0
+
+  '@babel/plugin-transform-modules-commonjs@7.29.7':
+    resolution: {integrity: sha512-j0vCldybPC5b5dwCQOJ21uKtHzt7hxLygJTg9eF1ScfaikEDNfzn94XoW5Fi+seBR0nCyL23xaBFFkq7dTM8XQ==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -1621,6 +1603,19 @@ packages:
 
   '@protobufjs/utf8@1.1.2':
     resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
+
+  '@resource-forge/core@0.1.0':
+    resolution: {integrity: sha512-oh1mUcsW4ioUpboFiKrwxkD/QMMN9nGjMNNe1wV7dQl6VbkWN1Eax5Q9x02aaFnbe+IS+UgpI4n58pF3az8GeQ==}
+
+  '@resource-forge/graphql@0.1.1':
+    resolution: {integrity: sha512-K1SFrcDZ2xI2lT8076C9lNMAPxyIr63xMudC32kNUCgkPlM6qVT/vjvTbAHzB/104ROgm6GaIqxXoPSOinc/2g==}
+
+  '@resource-forge/nest@0.1.1':
+    resolution: {integrity: sha512-ogmbAyRxP29lYON/47Mem1uxUo8QTPV1oeBAXaeFI1QkHDM3yj4tb3m0Ti/TuycKq/kDPaiP6kRh8va0ja8Dhg==}
+    peerDependencies:
+      '@nestjs/common': ^10.0.0 || ^11.0.0
+      '@nestjs/core': ^10.0.0 || ^11.0.0
+      reflect-metadata: '>=0.1.13'
 
   '@rolldown/pluginutils@1.0.0-beta.27':
     resolution: {integrity: sha512-+d0F4MKMCbeVUJwG96uQ4SgAznZNSq93I3V+9NHA4OpvqG8mRCpGdKmK8l/dl02h2CCDHwW2FqilnTyDcAnqjA==}
@@ -5505,6 +5500,14 @@ snapshots:
       '@babel/core': 7.29.7
       '@babel/helper-plugin-utils': 7.29.7
 
+  '@babel/plugin-transform-modules-commonjs@7.29.7(@babel/core@7.29.7)':
+    dependencies:
+      '@babel/core': 7.29.7
+      '@babel/helper-module-transforms': 7.29.7(@babel/core@7.29.7)
+      '@babel/helper-plugin-utils': 7.29.7
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/plugin-transform-react-jsx-self@7.29.7(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
@@ -6498,6 +6501,20 @@ snapshots:
   '@protobufjs/pool@1.1.0': {}
 
   '@protobufjs/utf8@1.1.2': {}
+
+  '@resource-forge/core@0.1.0': {}
+
+  '@resource-forge/graphql@0.1.1':
+    dependencies:
+      '@resource-forge/core': 0.1.0
+      graphql: 16.14.2
+
+  '@resource-forge/nest@0.1.1(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)(reflect-metadata@0.2.2)':
+    dependencies:
+      '@nestjs/common': 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@resource-forge/core': 0.1.0
+      reflect-metadata: 0.2.2
 
   '@rolldown/pluginutils@1.0.0-beta.27': {}
 
