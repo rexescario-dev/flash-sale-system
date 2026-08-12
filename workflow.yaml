@@ -1,0 +1,83 @@
+workflow:
+  version: '1'
+  profile: application
+  packages:
+    generic: 1.2.0
+    cursor: 0.2.0
+  assets:
+    - path: docs/workflows/README.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:9ef712c95e346806d698ed69949df188c0904c6354b991a65484ad3916ce41f3
+    - path: docs/workflows/specs/agent-workflow-design.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:0d7f2bdfb11857a755b8298ffa3528c01b7aa35337c7b7c88e1f3119a3159a34
+    - path: docs/workflows/conventions/prompt-library.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:b45b7ee524ddf95a26701ce491ba3f7c85ba8372595d4a1f029785bc2256f960
+    - path: docs/workflows/conventions/reporting-conventions.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:6adeb4708637ecc2ce1b16a60fe1bbc57739f09061d7efd78a6657e578bbbc5b
+    - path: docs/workflows/prompts/specification.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:b959c0bd77d53781b28674b6e48b5b9d9855e900cdafd1bc07918d2869f671af
+    - path: docs/workflows/prompts/design-review.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:b536f79c7001178528412157657ab0db62a2eaa1a5e56ccbb0368ee46f673e2b
+    - path: docs/workflows/prompts/implementation-planning.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:3275533cd41e59be027757b5d5279c63d8b14e6a951b8a4a58df0318359ff35e
+    - path: docs/workflows/prompts/plan-review.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:e9cddcf5feff04703e36eefb495927ef4c4510ab917b8b97d13b67f867532a5a
+    - path: docs/workflows/prompts/implementation-execution.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:2f17aefebabfceeb07ea5c03c11701b4bc63e112adc835883d21a6c5b178ede1
+    - path: docs/workflows/prompts/code-review.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:51ef9c3ba76765db474be8c0b1757353b62e07025a8e7aac012e27a5d8170668
+    - path: docs/workflows/prompts/refactoring.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:c862e880d3cb89702db2d2a6e096c7389284c1d99c87f833860ef30b466fea0a
+    - path: docs/workflows/prompts/documentation-execution.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:95378de9373caac377400b08a8d0041d7ffdf5131aff8b35272712f605055cf2
+    - path: docs/workflows/prompts/workflow-validation.md
+      package: generic
+      version: 1.2.0
+      digest: sha256:d34fb5f862b2733123af81384825ef4fe1e6151e7a9536464ce9c8c30b098fdb
+    - path: .cursor/rules/workflow.mdc
+      package: cursor
+      version: 0.2.0
+      digest: sha256:0e4ffc4d2d9130814a0c34d2337d121fc3ce3577c47e0e9f21f4d8b1e0361c91
+    - path: .cursor/rules/session-handoff.mdc
+      package: cursor
+      version: 0.2.0
+      digest: sha256:42ef51a9fb737a12ddf6b019956b463f55cc116956fb4946c39a4b83caaabd4f
+    - path: .cursor/skills/session-handoff/SKILL.md
+      package: cursor
+      version: 0.2.0
+      digest: sha256:834b7a8b1f81cce88508349d881f4ac7b3c93df496b909b4c514001a6d646e8e
+    - path: .cursor/skills/session-handoff/template.md
+      package: cursor
+      version: 0.2.0
+      digest: sha256:f0d07b61db3e8577b7c62a716ccb2bf86c8b5a78eecdf9498f1458ba477e07a4
+  installation:
+    installedAt: 2026-08-11T02:49:12.369Z
+    toolVersion: 0.0.0
+    catalogId: local
+  providers:
+    issueTracker: github
+    sourceControl: github
+    pullRequests: github

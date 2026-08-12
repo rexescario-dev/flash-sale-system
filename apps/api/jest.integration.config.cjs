@@ -1,5 +1,8 @@
-/* global module, process */
+/* global module, process, require */
 process.env.NODE_ENV = 'test';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CJS jest config; loads the shared RF transform fragment
+const rf = require('./jest.rf-transform.cjs');
 
 /** @type {import('jest').Config} */
 module.exports = {
@@ -19,6 +22,8 @@ module.exports = {
   ],
   testTimeout: 30_000,
   transform: {
+    ...rf.transform,
     '^.+\\.(t|j)s$': 'ts-jest',
   },
+  transformIgnorePatterns: rf.transformIgnorePatterns,
 };
